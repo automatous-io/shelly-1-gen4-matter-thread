@@ -134,6 +134,24 @@ First release of the Light Switch variant, contributed by [Tomas McGuinness](htt
 - On/Off Light Switch endpoint driven by the SW input, with binding dispatch for both unicast and group bound commands.
 - Two-endpoint Matter composition: an On/Off Light for the relay, controlled by app, voice, and the onboard button, and an On/Off Light Switch for the SW input, plus the Root Node.
 
+## Shelly 1 Gen4 Garage Door
+
+### [Unreleased]
+
+Experimental. The Opener hardware exposed as a native Matter Closure (device type `0x0230`) tagged as a garage door, instead of a switch plus a contact sensor. Tracks #45. Needs the esp-matter `release/v1.6` toolchain from #46. Controller support for Closure is still limited: Home Assistant does not discover it yet, so test with `chip-tool` or the matterjs-server dashboard.
+
+#### Added
+- Closure endpoint with Identify and Closure Control (Positioning feature, CountdownTime), and a Descriptor TagList with the Closure namespace (`0x44`) GarageDoor tag (`0x05`).
+- `MoveTo` accepts `FullyClosed` and `FullyOpen`. It fires a relay pulse through `relay_set()`, so the thermal lockout and the "auto-off armed before energizing" contract of the Opener still apply. A `MoveTo` to the position the door is already in completes without a pulse. A `MoveTo` while the door is moving returns `Busy`, because a pulse would stop the door, not redirect it.
+- `Stop` fires a pulse, assuming a single-button opener that stops on a press.
+- Closing completes on the reed edge. Opening completes `OPENER_TRAVEL_TIME_S` (default 20) after the pulse. If the door does not reach or leave the closed position in that time, an `OperationalError` event (`PhysicallyBlocked`) is raised and the Closure returns to `Stopped`, so a retry is possible.
+- An opening started outside Matter (remote, wall button) is tracked from the reed edge and reported as moving.
+- Onboard button: stops the door if moving, otherwise opens or closes it.
+- Thermal fault puts `MainState` in `Error` with `TemperatureLimited` in `CurrentErrorList`, and returns to `Stopped` once the fault clears.
+- Compile-time constants in `main/app_priv.h`: `OPENER_PULSE_MS`, `OPENER_TRAVEL_TIME_S`, `CONTACT_OPEN_IS_HIGH`, and `NOT_CLOSED_IS_FULLY_OPEN` (report "not closed" as `FullyOpened` or `PartiallyOpened`).
+- Three-endpoint Matter composition: a Closure, a Temperature Sensor, and the Root Node.
+- Distinct Matter Product ID (`0x8007`), so a Matter OTA image can only target this device and variant.
+
 ## Shelly 1 Mini Gen4 Outlet
 
 ### [1.0.0] - 2026-07-06

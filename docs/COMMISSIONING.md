@@ -14,6 +14,7 @@ This guide covers pairing a freshly flashed Shelly Gen4 device to your smart hom
 - [Google Home, Alexa, Home Assistant](#google-home-alexa-home-assistant)
 - [Commissioning to multiple ecosystems](#commissioning-to-multiple-ecosystems)
 - [Opener variant](#opener-variant)
+- [Garage Door variant (experimental)](#garage-door-variant-experimental)
 - [Troubleshooting](#troubleshooting)
 - [Factory reset](#factory-reset)
 
@@ -101,6 +102,35 @@ The contact sensor can be recategorized to Garage Door in its accessory settings
 ### Home Assistant
 
 Home Assistant exposes the Opener as a switch for the trigger and a binary sensor for door state. To get a single garage tile, combine them into a Cover template with `device_class: garage`, using the switch to trigger and the binary sensor to report open or closed.
+
+---
+
+## Garage Door variant (experimental)
+
+The Garage Door variant uses the same wiring as the Opener (relay pulse on the opener's push-button input, reed switch on SW), but presents as a single Matter **Closure** tagged as a garage door. Controllers that support Closure show one garage door with open, closed and moving states, and send open, close and stop commands directly.
+
+Controller support is still limited. Home Assistant does not discover Closure devices yet. Use the Opener variant if your controller does not support Closure.
+
+How it behaves:
+
+- **Open** sends a pulse. The door reports moving, then fully open once `OPENER_TRAVEL_TIME_S` (20 s by default) has passed. The reed only sees the closed position, so "fully open" is an assumption.
+- **Close** sends a pulse. The door reports fully closed when the reed closes. If it does not close within the travel time, the device raises an error event and returns to stopped, so you can try again.
+- **Stop** sends a pulse, which stops a single-button opener.
+- Open or close while the door is already there does nothing. Open or close while it is moving is refused (`Busy`): a pulse would stop the door instead.
+- The onboard button stops the door if it is moving, otherwise opens or closes it. Opening the door with its own remote is detected by the reed and shown as moving.
+- Measure your door's travel time and set `OPENER_TRAVEL_TIME_S` in `main/app_priv.h` a few seconds above it.
+
+### Testing with chip-tool
+
+The Closure is on endpoint 1:
+
+```
+chip-tool closurecontrol move-to <node-id> 1 --Position 1   # open
+chip-tool closurecontrol move-to <node-id> 1 --Position 0   # close
+chip-tool closurecontrol stop <node-id> 1
+chip-tool closurecontrol read main-state <node-id> 1
+chip-tool closurecontrol read overall-current-state <node-id> 1
+```
 
 ---
 

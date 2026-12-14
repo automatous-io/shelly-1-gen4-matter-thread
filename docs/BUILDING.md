@@ -55,7 +55,8 @@ source/
 │   ├── light/           # Matter On/Off Light, latching relay (released)
 │   ├── opener/          # Matter On/Off Plug-in Unit + Contact Sensor, momentary pulse (released)
 │   ├── outlet/          # Matter On/Off Plug-in Unit, latching relay, SW kept as a wall toggle (released)
-│   └── light-switch/    # Matter On/Off Light Switch, detached relay + SW input bound to other Matter devices (released)
+│   ├── light-switch/    # Matter On/Off Light Switch, detached relay + SW input bound to other Matter devices (released)
+│   └── garage-door/     # Matter Closure (garage door), momentary pulse + reed switch (experimental, needs esp-matter release/v1.6)
 └── shelly-1-mini-gen4/
     ├── outlet/          # Matter On/Off Plug-in Unit, latching relay (released)
     └── light-switch/    # Matter On/Off Light Switch, detached relay + SW input bound to other Matter devices (released)

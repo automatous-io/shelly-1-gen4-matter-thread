@@ -61,7 +61,7 @@ automatous-io-{hardware}-{variant}-{version}.bin
 ```
 
 - `{hardware}` is the device, matching its directory under `source/`: `shelly-1-gen4` or `shelly-1-mini-gen4`.
-- `{variant}` is the firmware build: `light`, `opener`, `outlet`, or `light-switch`. See [Building from Source](BUILDING.md#repository-structure) for what each variant does.
+- `{variant}` is the firmware build: `light`, `opener`, `outlet`, `light-switch`, or `garage-door`. See [Building from Source](BUILDING.md#repository-structure) for what each variant does.
 - `{version}` is the release version, in the form `vX.Y.Z`.
 
 A complete example is `automatous-io-shelly-1-gen4-light-vX.Y.Z.bin`.
